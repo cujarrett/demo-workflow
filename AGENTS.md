@@ -18,7 +18,7 @@ Before telling the user to commit, run `/security-review`. Once it says the chan
 > "Complexity very, very bad." ([grugbrain.dev](https://grugbrain.dev/))
 
 - **Say no.** No feature or abstraction until it earns its place.
-- **Cheapest rung that works.** Skip the feature, reuse code already here, standard library, a dependency already installed, then build the minimum.
+- **Scrutinize every new piece of complexity.** Each new dependency, file, setting, hook or abstraction has to earn its place. Before adding one, ask whether you can skip it or reuse what's already here. If something feels too complex, say so.
 - **Boring, obvious code wins.**
 - **Comments say why, in two or three lines.**
 
