@@ -89,16 +89,22 @@ func run(ctx context.Context, logger *slog.Logger) error {
 }
 
 // dial retries every second until Temporal accepts this worker.
-// In a new sandbox the token file and its Entra app take up to a minute to exist.
+// In a new sandbox, Entra can take five minutes to honour the new role grant.
 // On public cloud the SVID files appear shortly after start.
 // Exiting instead would pile up restarts, and slow every restart after an unplug.
 func dial(ctx context.Context, logger *slog.Logger, opts client.Options) (client.Client, error) {
+	start := time.Now()
+	var lastWarn time.Time
 	for {
 		tc, err := client.Dial(opts)
 		if err == nil {
+			logger.Info("reached Temporal", "waited_seconds", int(time.Since(start).Seconds()))
 			return tc, nil
 		}
-		logger.Warn("cannot reach Temporal yet, retrying", "error", err)
+		if time.Since(lastWarn) >= 30*time.Second {
+			logger.Warn("cannot reach Temporal yet, retrying", "error", err, "waited_seconds", int(time.Since(start).Seconds()))
+			lastWarn = time.Now()
+		}
 		select {
 		case <-ctx.Done():
 			return nil, ctx.Err()
